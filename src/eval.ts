@@ -76,7 +76,7 @@ function HTMLify(value: unknown): string {
 export function formatValue(value: unknown, mode: EvalModes): string {
 	switch (mode) {
 		case 'SHELL_OUTPUT': {
-			return HTMLify(value);
+			return ansiToHtml(HTMLify(value));
 		}
 		case 'COLOR_OUTPUT_ANSI':
 		case 'COLOR_OUTPUT_HTML':
