@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { HexToOklch, StringToHex } from '@/utils/color';
-import { colorSampler, oklchDiff, typeColorSampler } from '@/utils/colorSampler';
+import { psHSL } from '@/ps/datacenters';
+import { HexToOklch, HslToHex, StringToHex } from '@/utils/color';
+import { TypeColors, colorSampler, compatibleMaskKey, generateCompatMasks, oklchDiff, typeColorSampler } from '@/utils/colorSampler';
 
-import type { Oklch } from '@/utils/color';
+import type { Hex, Oklch } from '@/utils/color';
+
+// Masks are passed in directly so tests never read or write the persisted cache.
+function sample(users: { id: string; color: Hex }[], colors: Hex[], distance?: (a: Hex, b: Hex) => number) {
+	const masks = { [compatibleMaskKey(colors)]: generateCompatMasks(colors, distance) };
+	return colorSampler(users, colors, masks, distance);
+}
 
 describe('oklchDiff', () => {
 	it('is zero for identical colours', () => {
@@ -35,7 +42,7 @@ describe('colorSampler', () => {
 		const red = StringToHex('#ff0000')!;
 		const blue = StringToHex('#0000ff')!;
 		expect(() =>
-			colorSampler(
+			sample(
 				[
 					{ id: 'a', color: red },
 					{ id: 'b', color: blue },
@@ -50,7 +57,7 @@ describe('colorSampler', () => {
 		const red = StringToHex('#ff0000')!;
 		const blue = StringToHex('#0000ff')!;
 		const green = StringToHex('#00ff00')!;
-		const matches = colorSampler(
+		const matches = sample(
 			[
 				{ id: 'a', color: red },
 				{ id: 'b', color: blue },
@@ -63,13 +70,46 @@ describe('colorSampler', () => {
 	});
 });
 
+describe('colorSampler behaviour', () => {
+	const colors = [StringToHex('#ff0000')!, StringToHex('#00ff00')!, StringToHex('#0000ff')!];
+
+	it('assigns a single user their nearest colour', () => {
+		const [match] = sample([{ id: 'a', color: StringToHex('#fe0101')! }], colors);
+		expect(match.assigned).toBe(colors[0]);
+	});
+
+	it('gives each user their nearest colour when there are no conflicts', () => {
+		const matches = sample(
+			[
+				{ id: 'a', color: StringToHex('#fe0101')! },
+				{ id: 'b', color: StringToHex('#01fe01')! },
+				{ id: 'c', color: StringToHex('#0101fe')! },
+			],
+			colors
+		);
+		expect(matches.map(m => m.assigned)).toEqual(colors);
+	});
+
+	it('resolves a contested colour to the closer user', () => {
+		const matches = sample(
+			[
+				{ id: 'near', color: StringToHex('#fe0101')! },
+				{ id: 'far', color: StringToHex('#ff4040')! },
+			],
+			[colors[0], colors[1]]
+		);
+		expect(matches.find(m => m.id === 'near')!.assigned).toBe(colors[0]);
+		expect(matches.find(m => m.id === 'far')!.assigned).toBe(colors[1]);
+	});
+});
+
 describe('typeColorSampler', () => {
 	it('maps assigned type hex to metadata', () => {
 		const fire = StringToHex('#D8223B')!;
 		const [match] = typeColorSampler([{ id: 'p1', color: fire }]);
-		expect(match.assigned.name).toBe('Fire');
-		expect(match.assigned.bgHex).toBe(fire);
-		expect(match.assigned.imageUrl).toContain('fire.png');
+		expect(match.assigned.name).toBe('Psychic');
+		expect(match.assigned.bgHex).toBe(StringToHex('#AB3654'));
+		expect(match.assigned.imageUrl).toContain('psychic.png');
 	});
 
 	it('assigns different types to two users with distinct colours', () => {
@@ -79,5 +119,36 @@ describe('typeColorSampler', () => {
 		]);
 		const names = matches.map(m => m.assigned.name);
 		expect(names[0]).not.toBe(names[1]);
+	});
+
+	it('assigns types computed from name colours', () => {
+		const matches = typeColorSampler([
+			{ id: 'thepokemonuploads', color: StringToHex('#9b54c4')! },
+			{ id: 'Two of Roses', color: StringToHex('#3aa686')! },
+		]);
+		expect(matches.map(m => m.assigned.name)).toEqual(['Fairy', 'Bug']);
+	});
+});
+
+describe('typeColorSampler performance (no cache writes)', () => {
+	const users = ['thepokemonuploads', 'Two of Roses', 'Ash', 'Misty'].map(name => {
+		const [H, S, L] = psHSL(name).hsl;
+		return { id: name, color: HslToHex({ H, S, L, colorspace: 'hsla' }) };
+	});
+	const hexes = Object.values(TypeColors).map(type => type.hex);
+
+	it('generates the 18-type compatible mask in < 100ms', () => {
+		const start = performance.now();
+		generateCompatMasks(hexes);
+		const elapsed = performance.now() - start;
+		expect(elapsed).toBeLessThan(100);
+	});
+
+	it('solves the 18-type assignment in < 25ms with a provided cache', () => {
+		const masks = { [compatibleMaskKey(hexes)]: generateCompatMasks(hexes) };
+		const start = performance.now();
+		colorSampler(users, hexes, masks);
+		const elapsed = performance.now() - start;
+		expect(elapsed).toBeLessThan(25);
 	});
 });

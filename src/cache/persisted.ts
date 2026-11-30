@@ -13,6 +13,7 @@ type CacheTypes = {
 	ugoCap: Record<string, Partial<Record<UGOBoardGames, number>>>;
 	ugoPoints: Record<string, { name: string; points: Partial<UGOPoints> }>;
 	xkcdLastProcessedIndex: number;
+	colorCompatibleMasks: Record<string, number[]>;
 };
 
 const defaults: CacheTypes = {
@@ -22,6 +23,7 @@ const defaults: CacheTypes = {
 	ugoCap: {},
 	ugoPoints: {},
 	xkcdLastProcessedIndex: -1,
+	colorCompatibleMasks: {},
 };
 
 export type Cache<T> = {

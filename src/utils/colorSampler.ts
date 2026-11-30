@@ -1,10 +1,12 @@
 import '@/globals';
 
+import { usePersistedCache } from '@/cache/persisted';
 import { HexToOklch, StringToHex, normalizeHue } from '@/utils/color';
+import { Logger } from '@/utils/logger';
 
 import type { Hex, Oklch } from '@/utils/color';
 
-const TypeColors = {
+export const TypeColors = {
 	Bug: { hex: StringToHex('#669136')!, image: 'bug.png', name: 'Bug' },
 	Dark: { hex: StringToHex('#473E58')!, image: 'dark.png', name: 'Dark' },
 	Dragon: { hex: StringToHex('#3342A7')!, image: 'dragon.png', name: 'Dragon' },
@@ -41,82 +43,149 @@ export type TypeTokenStyle = { imageUrl: string; name: string; bgHex: Hex };
 
 type User = { id: string; color: Hex };
 
-function getPreferenceList(
-	group1: User[] | Hex[],
-	group2: Hex[] | User[],
-	distance: (a: Hex, b: Hex) => number
-): Map<string, (User | Hex)[]> {
-	const prefs = new Map<string, (Hex | User)[]>();
+const MIN_SEPARATION = 0.12; // see: https://partman.dev/stories/a-colorful-stable-marriage#proactive-filtering
 
-	group1.forEach(entry1 => {
-		const sorted = [...group2].sortBy(
-			entry2 => distance(typeof entry1 === 'string' ? entry1 : entry1.color, typeof entry2 === 'string' ? entry2 : entry2.color),
-			'asc'
-		);
-		prefs.set(typeof entry1 === 'string' ? entry1 : entry1.id, sorted);
-	});
+const compatibleMaskCache = usePersistedCache('colorCompatibleMasks');
 
-	return prefs;
+/** A bitmask of compatible type hexes. Ordering is stable on {TypeColors} */
+type Mask = number;
+export type CompatMasks = Record<string, Mask[]>;
+
+export function compatibleMaskKey(availableColors: Hex[]): string {
+	return availableColors.join(',');
 }
 
+export function generateCompatMasks(
+	availableColors: Hex[],
+	distance: (color1: Hex, color2: Hex) => number = (hex1, hex2) => oklchDiff(HexToOklch(hex1), HexToOklch(hex2))
+): number[] {
+	const masks: Mask[] = [];
+	for (let i = 0; i < availableColors.length; i++) {
+		let mask: Mask = 0;
+		for (let j = 0; j < availableColors.length; j++) {
+			if (i === j) continue;
+			if (distance(availableColors[i], availableColors[j]) >= MIN_SEPARATION) mask |= 1 << j;
+		}
+		masks.push(mask);
+	}
+	return masks;
+}
+
+// `masks` is the cached value (read by the caller); the caller persists the mask when it's missing.
 export function colorSampler(
 	users: User[],
 	availableColors: Hex[],
+	masks: CompatMasks,
 	distance: (color1: Hex, color2: Hex) => number = (hex1, hex2) => oklchDiff(HexToOklch(hex1), HexToOklch(hex2))
 ): (User & { assigned: Hex })[] {
-	const inputColors = Object.values(users);
-	if (inputColors.length > availableColors.length)
-		throw new Error(`Insufficient colours (needed ${inputColors.length} but had ${availableColors.length})!`);
+	const N = users.length;
+	if (N > availableColors.length) throw new Error(`Insufficient colours (needed ${N} but had ${availableColors.length})!`);
 
-	const userPrefs = getPreferenceList(users, availableColors, distance) as Map<string, Hex[]>;
-	const itemPrefs = getPreferenceList(availableColors, users, (item, user) => distance(user, item)) as Map<Hex, User[]>;
+	const totalMasks = 1 << availableColors.length;
 
-	const userMatches = new Map<string, Hex | null>();
-	const itemMatches = new Map<Hex, string | null>();
-	const userNextProposalIndex = new Map<string, number>();
+	// The 'cost' is the distance between a user's color and their assigned type color.
+	const cost: number[][] = users.map(user => availableColors.map(color => distance(user.color, color)));
 
-	users.forEach(user => {
-		userMatches.set(user.id, null);
-		userNextProposalIndex.set(user.id, 0);
-	});
-	availableColors.forEach(color => itemMatches.set(color, null));
+	const compatMasks = new Int32Array(masks[compatibleMaskKey(availableColors)] ?? generateCompatMasks(availableColors, distance));
 
-	let freeUsers = users.filter(user => userMatches.get(user.id) === null);
+	const dp = new Float64Array(totalMasks).fill(Number.POSITIVE_INFINITY);
+	const parentColor = new Int8Array(totalMasks).fill(-1);
+	dp[0] = 0;
 
-	while (freeUsers.length > 0) {
-		for (const user of freeUsers) {
-			const prefs = userPrefs.get(user.id)!;
-			const nextIndex = userNextProposalIndex.get(user.id)!;
+	const startStamp = performance.now();
 
-			if (nextIndex >= prefs.length) continue;
+	for (let mask: Mask = 0; mask < totalMasks; mask++) {
+		const currentCost = dp[mask];
+		if (currentCost === Number.POSITIVE_INFINITY) continue;
 
-			const itemId = prefs[nextIndex];
-			userNextProposalIndex.set(user.id, nextIndex + 1);
+		const people = countBits(mask);
+		if (people === N) continue;
 
-			const currentMatch = itemMatches.get(itemId);
-			if (!currentMatch) {
-				itemMatches.set(itemId, user.id);
-				userMatches.set(user.id, itemId);
-			} else {
-				const itemPrefList = itemPrefs.get(itemId)!;
-				if (itemPrefList.findIndex(entry => entry.id === user.id) < itemPrefList.findIndex(entry => entry.id === currentMatch)) {
-					userMatches.set(currentMatch, null);
-					itemMatches.set(itemId, user.id);
-					userMatches.set(user.id, itemId);
-				}
+		for (let color = 0; color < availableColors.length; color++) {
+			const bit = 1 << color;
+			if ((mask & bit) !== 0) continue; // already assigned this color
+			if ((compatMasks[color] & mask) !== mask) continue; // too close to another type
+
+			const newMask = mask | bit;
+			const newCost = currentCost + cost[people][color];
+			if (newCost < dp[newMask]) {
+				dp[newMask] = newCost;
+				parentColor[newMask] = color;
 			}
 		}
-
-		freeUsers = users.filter(
-			user => userMatches.get(user.id) === null && userNextProposalIndex.get(user.id)! < (userPrefs.get(user.id)?.length ?? 0)
-		);
 	}
 
-	return users.map(user => ({
+	let bestMask: Mask = -1;
+	let bestCost = Number.POSITIVE_INFINITY;
+	for (let mask: Mask = 0; mask < totalMasks; mask++) {
+		if (countBits(mask) !== N) continue;
+		if (dp[mask] < bestCost) {
+			bestCost = dp[mask];
+			bestMask = mask;
+		}
+	}
+
+	const endStamp = performance.now();
+	Logger.log(`Color sampler took ${endStamp - startStamp}ms`); // donotpush
+
+	if (bestMask === -1) {
+		Logger.errorLog(new Error('No colour assignment satisfies the minimum separation; falling back to Gale-Shapley.'));
+		return galeShapley(users, availableColors, cost);
+	}
+
+	const assigned: Hex[] = new Array(N);
+	let mask = bestMask;
+	for (let person = N - 1; person >= 0; person--) {
+		const color = parentColor[mask];
+		assigned[person] = availableColors[color];
+		mask ^= 1 << color;
+	}
+
+	return users.map((user, i) => ({
 		id: user.id,
 		color: user.color,
-		assigned: userMatches.get(user.id)!,
+		assigned: assigned[i],
 	}));
+}
+
+function galeShapley(users: User[], availableColors: Hex[], cost: number[][]): (User & { assigned: Hex })[] {
+	const freeUsers: number[] = users.map((_, i) => i);
+	const nextProposal = new Array<number>(users.length).fill(0);
+	const userPrefs = cost.map(row => row.map((_, color) => color).sortBy(color => row[color], 'asc'));
+	const colorHolder = new Array<number>(availableColors.length).fill(-1);
+	const assignedColor = new Array<number>(users.length).fill(-1);
+
+	while (freeUsers.length > 0) {
+		const user = freeUsers.pop()!;
+		const color = userPrefs[user][nextProposal[user]++];
+		const holder = colorHolder[color];
+		if (holder === -1) {
+			colorHolder[color] = user;
+			assignedColor[user] = color;
+		} else if (cost[user][color] < cost[holder][color]) {
+			colorHolder[color] = user;
+			assignedColor[user] = color;
+			assignedColor[holder] = -1;
+			freeUsers.push(holder);
+		} else {
+			freeUsers.push(user);
+		}
+	}
+
+	return users.map((user, i) => ({
+		id: user.id,
+		color: user.color,
+		assigned: availableColors[assignedColor[i]],
+	}));
+}
+
+function countBits(mask: Mask): number {
+	let count = 0;
+	while (mask !== 0) {
+		mask &= mask - 1;
+		count++;
+	}
+	return count;
 }
 
 export function typeColorSampler(users: User[]): (User & { assigned: TypeTokenStyle })[] {
@@ -126,7 +195,13 @@ export function typeColorSampler(users: User[]): (User & { assigned: TypeTokenSt
 	>;
 
 	const hexes = Object.values(TypeColors).map(type => type.hex);
-	const matches = colorSampler(users, hexes);
+	const masks = compatibleMaskCache.get();
+	const key = compatibleMaskKey(hexes);
+	if (!masks[key]) {
+		masks[key] = generateCompatMasks(hexes);
+		compatibleMaskCache.set(masks);
+	}
+	const matches = colorSampler(users, hexes, masks);
 
 	return matches.map(match => ({
 		id: match.id,
