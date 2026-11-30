@@ -353,6 +353,7 @@ export default {
 			NO_QUOTES_FOUND: 'Nenhuma citação encontrada.',
 			NO_QUOTES_FOUND_MATCHING: 'Nenhuma citação encontrada correspondendo a "{{search}}".',
 			WHICH_ROOM: 'Em qual sala você está procurando uma citação? Responda com o nome.',
+			NO_PEEKING: 'Você não pode espiar as citações pessoais de outros usuários!',
 		},
 
 		MODNOTE: {

@@ -342,6 +342,7 @@ export default {
 			NO_QUOTES_FOUND: 'Koi quotes nahi mile.',
 			NO_QUOTES_FOUND_MATCHING: '"{{search}}" se match karne wale koi quotes nahi mile.',
 			WHICH_ROOM: 'Aap konse room mein quote dhoond rahe hain? Naam se jawab dein.',
+			NO_PEEKING: 'Aap doosre users ke personal quotes nahi dekh sakte!',
 		},
 
 		MODNOTE: {

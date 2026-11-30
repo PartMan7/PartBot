@@ -354,6 +354,7 @@ export default {
 			NO_QUOTES_FOUND: 'Aucune citation trouvée.',
 			NO_QUOTES_FOUND_MATCHING: 'Aucune citation trouvée correspondant à "{{search}}".',
 			WHICH_ROOM: 'Dans quel salon cherchez-vous une citation ? Répondez avec le nom.',
+			NO_PEEKING: 'Vous ne pouvez pas consulter les citations personnelles des autres utilisateurs !',
 		},
 
 		MODNOTE: {

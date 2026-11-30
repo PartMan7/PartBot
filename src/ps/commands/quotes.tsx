@@ -4,6 +4,7 @@ import { escapeHTML, formatText, toRoomID } from 'ps-client/tools';
 import { PSQuoteRoomPrefs } from '@/cache';
 import { isGlobalBot, prefix } from '@/config/ps';
 import { type Model as QuoteModel, addQuote, deleteQuoteByIndex, getAllQuotes, quoteToTerms } from '@/database/quotes';
+import { IS_ENABLED } from '@/enabled';
 import { MAX_CHAT_HTML_LENGTH } from '@/ps/constants';
 import { ChatError } from '@/utils/chatError';
 import { Username as UsernameCustom } from '@/utils/components';
@@ -611,6 +612,7 @@ const quotesCommand: PSCommand = {
 				const [targetRoom, subcommand] = parts;
 				if (parts.length !== 2 || !toId(subcommand)) throw new ChatError($T('COMMANDS.QUOTES.SPECIFY_ROOM_COMMAND'));
 				const roomId = toRoomID(targetRoom);
+				if (roomId.startsWith('personal-')) throw new ChatError($T('COMMANDS.QUOTES.NO_PEEKING'));
 
 				return run(`quote ${subcommand}`, { room: roomId });
 			},
@@ -651,18 +653,67 @@ const quotesCommand: PSCommand = {
 
 const pqCommand: PSCommand = {
 	name: 'personalquote',
-	help: 'A user-level quotes module (see the quotes command for more info).',
+	help: 'A user-level quotes module (view-only in rooms; see the quotes command for more info).',
 	syntax: 'CMD [quote subcommand]',
 	perms: 'trusted',
 	aliases: ['pq', 'personalquotes'],
-	flags: { pmOnly: true },
+	flags: { pmOnly: false, allowPMs: true },
 	categories: ['utility'],
-	async run({ message, arg, unsafeRun }) {
+	children: {
+		random: {
+			...quotesCommand.children!.random,
+			perms: 'voice',
+			async run({ message, arg, run }) {
+				return run(`quote random ${arg}`, { room: `personal-${message.author.id}` });
+			},
+		},
+		find: {
+			...quotesCommand.children!.find,
+			perms: 'voice',
+			async run({ message, arg, run }) {
+				return run(`quote find ${arg}`, { room: `personal-${message.author.id}` });
+			},
+		},
+		last: {
+			...quotesCommand.children!.last,
+			perms: 'voice',
+			async run({ message, run }) {
+				return run('quote last', { room: `personal-${message.author.id}` });
+			},
+		},
+		list: {
+			...quotesCommand.children!.list,
+			perms: 'voice',
+			async run({ message, arg, run }) {
+				return run(`quote list ${arg}`, { room: `personal-${message.author.id}` });
+			},
+		},
+		page: {
+			...quotesCommand.children!.page,
+			perms: 'voice',
+			async run({ message, arg, run }) {
+				return run(`quote page ${arg}`, { room: `personal-${message.author.id}` });
+			},
+		},
+		number: {
+			...quotesCommand.children!.number,
+			perms: 'voice',
+			async run({ message, run }) {
+				return run('quote number', { room: `personal-${message.author.id}` });
+			},
+		},
+	},
+	async run({ message, arg, unsafeRun, checkPermissions, $T }) {
+		if (message.type === 'chat' && !checkPermissions('voice')) throw new ChatError($T('ACCESS_DENIED'));
+		if (!arg) return unsafeRun('quote', { room: `personal-${message.author.id}` });
+		const [first] = toId(arg.split(' ')[0]);
+		const subcommands = Object.values(quotesCommand.children!).flatMap(child => [child.name, ...(child.aliases ?? [])]);
+		if (message.type === 'chat' && subcommands.includes(first)) throw new ChatError($T('PM_ONLY_COMMAND'));
 		return unsafeRun(`quote ${arg}`, { room: `personal-${message.author.id}` });
 	},
 };
 
-export const command: PSCommand[] = [quotesCommand, pqCommand];
+export const command: PSCommand[] = IS_ENABLED.DB ? [quotesCommand, pqCommand] : [];
 
 export function hydrateQuote(quote: QuoteModel | null): (QuoteModel & { html: string }) | null {
 	if (!quote) return null;

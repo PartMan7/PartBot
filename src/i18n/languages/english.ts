@@ -355,6 +355,7 @@ export default {
 			NO_QUOTES_FOUND: 'No quotes found.',
 			NO_QUOTES_FOUND_MATCHING: 'No quotes found matching "{{search}}".',
 			WHICH_ROOM: 'Which room are you looking for a quote in? Reply with the name.',
+			NO_PEEKING: "You cannot peek at other users' personal quotes!",
 		},
 
 		MODNOTE: {
