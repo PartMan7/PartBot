@@ -1,9 +1,3 @@
-import Clabbers from '@/static/words/clabbers.json';
-import CSW19 from '@/static/words/csw19.json';
-import CSW21 from '@/static/words/csw21.json';
-import CSW24 from '@/static/words/csw24.json';
-import ODS8 from '@/static/words/ods8.json';
-
 import type { BaseBoard as BaseBoardType, LetterMetadata } from '@/ps/games/scrabble/types';
 
 export const BaseBoard: BaseBoardType = [
@@ -102,15 +96,6 @@ export enum DICTIONARY {
 	ODS8 = 'ods8',
 	CLABBERS = 'clabbers',
 }
-
-export const Dictionaries = {
-	[DICTIONARY.CSW19]: CSW19,
-	[DICTIONARY.CSW21]: CSW21,
-	[DICTIONARY.CSW24]: CSW24,
-	[DICTIONARY.CLABBERS]: Clabbers,
-	[DICTIONARY.ODS8]: ODS8,
-	// TypeScript gets its pants in a twirl here with JSON stuff
-} as unknown as Record<DICTIONARY, Record<string, boolean>>;
 
 export enum ScrabbleMods {
 	CSW19 = 'csw19',

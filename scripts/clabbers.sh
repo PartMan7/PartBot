@@ -1,15 +1,14 @@
 #!/usr/bin/env sh
 
-CURRENT_DICT=csw24.json
+CURRENT_DICT=csw24.txt
 
 if [ -f clabbers.sh ]; then cd ..; fi
 cd src/static/words || :
 
-rm clabbers.json
+rm clabbers.txt
 node -e "
-const dict = require('./$CURRENT_DICT');
-const keys = Object.keys(dict).map(word => word.split('').sort().join(''));
-const clabbers = Object.fromEntries(keys.sort().map(key => [key, true]));
-fs.writeFileSync('./clabbers.json', JSON.stringify(clabbers, null, '\t'));
+const fs = require('fs');
+const words = fs.readFileSync('./$CURRENT_DICT', 'utf8').trimEnd().split('\n');
+const clabbers = [...new Set(words.map(word => word.split('').sort().join('')))].sort();
+fs.writeFileSync('./clabbers.txt', clabbers.join('\n') + '\n');
 "
-
