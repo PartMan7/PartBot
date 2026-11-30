@@ -86,13 +86,14 @@ export function colorSampler(
 	// The 'cost' is the distance between a user's color and their assigned type color.
 	const cost: number[][] = users.map(user => availableColors.map(color => distance(user.color, color)));
 
-	const compatMasks = new Int32Array(masks[compatibleMaskKey(availableColors)] ?? generateCompatMasks(availableColors, distance));
+	const key = compatibleMaskKey(availableColors);
+	masks[key] ??= generateCompatMasks(availableColors, distance);
+	Logger.log(`Compat masks for ${key}: ${masks[key].join(', ')}`);
+	const compatMasks = new Int32Array(masks[key]);
 
 	const dp = new Float64Array(totalMasks).fill(Number.POSITIVE_INFINITY);
 	const parentColor = new Int8Array(totalMasks).fill(-1);
 	dp[0] = 0;
-
-	const startStamp = performance.now();
 
 	for (let mask: Mask = 0; mask < totalMasks; mask++) {
 		const currentCost = dp[mask];
@@ -124,9 +125,6 @@ export function colorSampler(
 			bestMask = mask;
 		}
 	}
-
-	const endStamp = performance.now();
-	Logger.log(`Color sampler took ${endStamp - startStamp}ms`); // donotpush
 
 	if (bestMask === -1) {
 		Logger.errorLog(new Error('No colour assignment satisfies the minimum separation; falling back to Gale-Shapley.'));
@@ -196,12 +194,8 @@ export function typeColorSampler(users: User[]): (User & { assigned: TypeTokenSt
 
 	const hexes = Object.values(TypeColors).map(type => type.hex);
 	const masks = compatibleMaskCache.get();
-	const key = compatibleMaskKey(hexes);
-	if (!masks[key]) {
-		masks[key] = generateCompatMasks(hexes);
-		compatibleMaskCache.set(masks);
-	}
 	const matches = colorSampler(users, hexes, masks);
+	compatibleMaskCache.set(masks);
 
 	return matches.map(match => ({
 		id: match.id,
