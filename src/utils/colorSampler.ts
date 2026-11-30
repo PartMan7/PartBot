@@ -88,7 +88,6 @@ export function colorSampler(
 
 	const key = compatibleMaskKey(availableColors);
 	masks[key] ??= generateCompatMasks(availableColors, distance);
-	Logger.log(`Compat masks for ${key}: ${masks[key].join(', ')}`);
 	const compatMasks = new Int32Array(masks[key]);
 
 	const dp = new Float64Array(totalMasks).fill(Number.POSITIVE_INFINITY);
