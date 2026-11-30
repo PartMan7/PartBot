@@ -703,13 +703,13 @@ const pqCommand: PSCommand = {
 			},
 		},
 	},
-	async run({ message, arg, unsafeRun, checkPermissions, $T }) {
+	async run({ message, arg, run, unsafeRun, checkPermissions, $T }) {
 		if (message.type === 'chat' && !checkPermissions('voice')) throw new ChatError($T('ACCESS_DENIED'));
 		if (!arg) return unsafeRun('quote', { room: `personal-${message.author.id}` });
-		const [first] = toId(arg.split(' ')[0]);
+		const first = toId(arg.split(' ')[0]);
 		const subcommands = Object.values(quotesCommand.children!).flatMap(child => [child.name, ...(child.aliases ?? [])]);
 		if (message.type === 'chat' && subcommands.includes(first)) throw new ChatError($T('PM_ONLY_COMMAND'));
-		return unsafeRun(`quote ${arg}`, { room: `personal-${message.author.id}` });
+		return run(`quote ${arg}`, { room: `personal-${message.author.id}` });
 	},
 };
 
