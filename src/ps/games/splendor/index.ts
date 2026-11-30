@@ -69,11 +69,11 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 		};
 	}
 
-	gameCanEnd(turn: Turn | null = this.turn): boolean {
+	gameCanEnd(currentTurn: Turn | null = this.turn): boolean {
 		const lastPlayerInRound = this.turns.findLast(turn => !this.players[turn].out);
 
 		return (
-			turn === lastPlayerInRound &&
+			currentTurn === lastPlayerInRound &&
 			Object.values(this.players)
 				.filter(player => !player.out)
 				.some(player => this.state.playerData[player.turn].points >= this.state.pointsToWin)
@@ -381,9 +381,7 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 		this.state.actionState = { action: VIEW_ACTION_TYPE.NONE };
 
 		const currentPlayer = this.turn;
-
 		const turnEnded: boolean = this.handlePostTurn(action, playerData, user, player, logEntry);
-
 		if (turnEnded && this.gameCanEnd(currentPlayer)) return this.end();
 	}
 
@@ -497,6 +495,7 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 		return { success: true, data: null };
 	}
 
+	/** @modifies turn state */
 	handlePostTurn(action: POST_TURN_ACTIONS | ACTIONS, playerData: PlayerData, user: GameUser, player: Player, logEntry: Log): boolean {
 		if (Object.values(playerData.tokens).sum() > MAX_TOKEN_COUNT) {
 			const count = Object.values(playerData.tokens).sum();
