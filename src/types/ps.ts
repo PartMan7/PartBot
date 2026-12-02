@@ -1,4 +1,5 @@
 import type { Language } from '@/i18n';
+import type { TimeZone } from '@/ps/handlers/cron/constants';
 import type { Perms } from '@/types/perms';
 import type { Message } from 'ps-client';
 
@@ -39,6 +40,7 @@ export type PSRoomConfig = {
 		[key: string]: Perms;
 	} | null;
 	language?: Language;
+	timeZone?: TimeZone;
 	points?: {
 		types: Record<string, PSPointsType>;
 		priority: string[];

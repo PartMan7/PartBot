@@ -3,6 +3,7 @@ import { queryPoints, resetPoints } from '@/database/points';
 import { HINDI_LOGS } from '@/discord/constants/servers/hindi';
 import { getChannel } from '@/discord/loaders/channels';
 import { i18n } from '@/i18n';
+import { hourUntilNext, startTourPoll } from '@/ps/commands/tourpoll';
 import { pokedex } from '@/ps/datacenters';
 import { TimeZone } from '@/ps/handlers/cron/constants';
 import { hasPoints } from '@/ps/handlers/cron/utils';
@@ -129,7 +130,47 @@ export function register(this: Client, Jobs: PSCronJobManager): void {
 		await resetPoints('hindi', true);
 	});
 
-	// TODO: RkR, DkR
+	// Afternoon randoms (Mon-Sat)
+	Jobs.register('dkr-tourpoll', '40 15 * * 1-6', TimeZone.IST, () => {
+		startTourPoll(this.getRoom('hindi')!, hourUntilNext(TimeZone.IST));
+	});
+	// Evening randoms (Sun)
+	Jobs.register('rkr-tourpoll', '40 20 * * 0', TimeZone.IST, () => {
+		startTourPoll(this.getRoom('hindi')!, hourUntilNext(TimeZone.IST));
+	});
+	// Scheduled Mayhem (Sun)
+	Jobs.register('dkr-mayhem', '0 16 * * 0', TimeZone.IST, () => {
+		const room = this.getRoom('hindi');
+		if (!room) return;
+		room.send('/tour create [Gen 9] Random Battle, elim');
+		room.send('/tour forcetimer on');
+		room.send('/tour rules Mayhem, Picked Team Size = 6, Max Team Size = 24');
+		room.send('/wall Iss tour mei Camomons, Scalemons, Inverse aur Shared Power clauses enabled hai!');
+	});
+	// Evening scheduled rotation (weekly, by day-of-week)
+	Jobs.register('rks-tour', '0 21 * * *', TimeZone.IST, () => {
+		const room = this.getRoom('hindi');
+		if (!room) return;
+		// Index by day: Sun=Mayhem, Mon=Ubers, Tue=OU, Wed=1v1, Thu=UU, Fri=Champions OU, Sat=skip
+		const tour = [
+			'[Gen 9] Mayhem',
+			'[Gen 9] Ubers',
+			'[Gen 9] OU',
+			'[Gen 9] 1v1',
+			'[Gen 9] UU',
+			'[Gen 9] Champions OU',
+			null,
+		][new Date().getDay()];
+		if (!tour) return;
+		const isMayhem = tour.includes('Mayhem');
+		room.send(`/tour create ${isMayhem ? '[Gen 9] Random Battle' : tour}, elim${tour.endsWith('1v1') ? ', , 2' : ''}`);
+		if (!isMayhem) room.send('/tour scouting disallow');
+		room.send('/tour forcetimer on');
+		if (isMayhem) {
+			room.send('/tour rules Mayhem, Picked Team Size = 6, Max Team Size = 24');
+			room.send('/wall Iss tour mei Camomons, Scalemons, Inverse aur Shared Power clauses enabled hai!');
+		}
+	});
 
 	// Galli Galli Sim Sim
 	const preGGSSEvent = _preGGSSEvent.bind(this);
