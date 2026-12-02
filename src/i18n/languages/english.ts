@@ -389,6 +389,15 @@ export default {
 			NO_EGG_TO_TOSS: 'There is no egg to toss. Start one with {{prefix}}egg.',
 		},
 
+		ROOMSETTINGS: {
+			INVALID_RANKS: 'Valid ranks: {{ranks}}.',
+			INVALID_TIMERS: 'Timers must be two non-negative whole numbers.',
+			POINTS_FIELDS_REQUIRED: 'All four points fields are required.',
+			POINTS_TYPE_NOT_FOUND: 'No such points type.',
+			ADD_POINTS_FIRST: 'Add a points type first.',
+			INVALID_STYLE: 'Unknown leaderboard style.',
+		},
+
 		AUTH: {
 			WHO_TO_PROMOTE: 'Who do you want to promote?',
 			CANNOT_CHANGE_RANK: 'Cannot change rank for {{users}}.',
