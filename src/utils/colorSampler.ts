@@ -43,7 +43,7 @@ export type TypeTokenStyle = { imageUrl: string; name: string; bgHex: Hex };
 
 type User = { id: string; color: Hex };
 
-const MIN_SEPARATION = 0.12; // see: https://partman.dev/stories/a-colorful-stable-marriage#proactive-filtering
+const MIN_SEPARATION = 0.12; // see: https://partman.dev/posts/a-colorful-stable-marriage#proactive-filtering
 
 const compatibleMaskCache = usePersistedCache('colorCompatibleMasks');
 
@@ -99,7 +99,7 @@ export function colorSampler(
 		if (currentCost === Number.POSITIVE_INFINITY) continue;
 
 		const people = countBits(mask);
-		if (people === N) continue;
+		if (people >= N) continue;
 
 		for (let color = 0; color < availableColors.length; color++) {
 			const bit = 1 << color;
