@@ -38,7 +38,7 @@ const M = '#8884';
 
 const ART_BASE = `${process.env.WEB_URL}/static/types/`;
 const FILL: Record<Tile, string> = Object.fromEntries(
-	TILES.map(tile => [tile, `url(${ART_BASE}${TILE_ART[tile]}) center/95% no-repeat ${TILE_COLORS[tile]}`])
+	TILES.map(tile => [tile, `url(${ART_BASE}${TILE_ART[tile]}) center/100% no-repeat`])
 ) as Record<Tile, string>;
 
 const BTN: CSSProperties = { cursor: 'pointer', border: 0, padding: 0, background: 'none', color: 'inherit' };
@@ -95,10 +95,9 @@ function TileChip({
 		<div
 			style={{
 				display: 'inline-block',
-				width: size,
-				height: size,
+				width: size + 4,
+				height: size + 4,
 				background: FILL[tile],
-				border: '1px solid #fff9',
 				borderRadius: 6,
 				verticalAlign: 'middle',
 				...style,
