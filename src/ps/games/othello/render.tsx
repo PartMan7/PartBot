@@ -18,6 +18,7 @@ function renderBoard(ctx: RenderCtx) {
 					<span
 						style={{
 							...roundStyles,
+							borderRadius: undefined,
 							background: `url(${process.env.WEB_URL}/static/types/${cell === 'W' ? 'normal' : 'dark'}.png) center/contain no-repeat`,
 						}}
 					/>
