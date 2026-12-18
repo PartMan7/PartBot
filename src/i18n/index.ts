@@ -28,11 +28,9 @@ export function i18n(language: Language = 'english'): TranslationFn {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Not bothering to type this whole thing
 	return (lookup, variables = {} as any) => {
 		const lookupPath = lookup.split('.');
-		const base =
-			// @ts-expect-error -- Not bothering to type this whole thing
-			lookupPath.reduce((group, label) => group?.[label], translations) ??
-			// @ts-expect-error -- Not bothering to type this whole thing
-			lookupPath.reduce((group, label) => group?.[label], fallback);
+		const traverse = (root: object): unknown =>
+			lookupPath.reduce<unknown>((group, label) => (group as Record<string, unknown> | undefined)?.[label], root);
+		const base = traverse(translations) ?? traverse(fallback);
 		if (typeof base === 'string') return applyVariables(base, variables);
 		if (Array.isArray(base)) return applyVariables(base.random(), variables);
 		throw new ChatError('Translations not found!' as NoTranslate);

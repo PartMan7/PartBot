@@ -26,7 +26,7 @@ import type { CSSProperties, ReactElement } from 'react';
 
 type This = { msg: string };
 
-const FACTORY_SIZE = 96;
+const FACTORY_SIZE = 72;
 const TILE_SIZE = 22;
 const CELL = TILE_SIZE + 4;
 

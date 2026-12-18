@@ -1,72 +1,159 @@
 import '@/globals';
 
 import { i18n } from '@/i18n';
-import { ALL_PIECE_IDS, PIECES } from '@/ps/games/blokus/constants';
+import { Tile, VIEW_ACTION_TYPE } from '@/ps/games/azul/constants';
 import { ansiToHtml } from '@/utils/ansiToHtml';
 import { cachebustDir } from '@/utils/cachebust';
 import { fsPath } from '@/utils/fsPath';
 import { jsxToHTML } from '@/utils/jsxToHTML';
 
-import type { RenderCtx } from '@/ps/games/blokus/types';
+import type { PlayerBoard, RenderCtx } from '@/ps/games/azul/types';
+
+function mockPlayer(id: string, name: string, partial: Partial<PlayerBoard> = {}): PlayerBoard {
+	return {
+		id,
+		name,
+		score: 0,
+		pattern: [[null], [null, null], [null, null, null], [null, null, null, null], [null, null, null, null, null]],
+		wall: Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => null)),
+		floor: [],
+		...partial,
+	};
+}
 
 export const test: () => Promise<string> = async () => {
 	try {
 		cachebustDir(fsPath('ps', 'games'));
-		const { render } = await import('@/ps/games/blokus/render');
+		const { render } = await import('@/ps/games/azul/render');
 
-		const partman = 'partman';
-		const partbot = 'partbot';
-		const size = 20;
-		const board = Array.from({ length: size }, () => Array.from({ length: size }, () => null as string | null));
+		const $T = i18n();
 
-		board[0][0] = partman;
-		board[0][1] = partman;
-		board[1][0] = partman;
-		board[1][1] = partman;
+		const partman = mockPlayer('partman', 'PartMan', {
+			score: 12,
+			pattern: [
+				[null],
+				[Tile.Water, null],
+				[Tile.Electric, Tile.Electric, null],
+				[Tile.Grass, Tile.Grass, Tile.Grass, Tile.Grass],
+				[Tile.Dark, Tile.Dark, null, null, null],
+			],
+			wall: [
+				[null, null, null, null, null],
+				[Tile.Grass, null, null, null, null],
+				[Tile.Dark, null, Tile.Water, null, null],
+				[Tile.Fire, Tile.Dark, null, null, null],
+				[null, null, null, null, Tile.Water],
+			],
+			floor: [Tile.Fire, Tile.Dark, Tile.Grass],
+		});
 
-		board[size - 1][0] = partbot;
-		board[size - 2][0] = partbot;
-		board[size - 1][1] = partbot;
-		board[size - 2][1] = partbot;
+		const partbot = mockPlayer('partbot', 'PartBot', {
+			score: 8,
+			pattern: [
+				[Tile.Electric],
+				[null, null],
+				[Tile.Fire, null, null],
+				[null, null, null, null],
+				[Tile.Grass, Tile.Grass, Tile.Grass, null, null],
+			],
+			wall: [
+				[Tile.Water, null, null, null, null],
+				[null, null, null, null, null],
+				[Tile.Dark, null, null, null, null],
+				[Tile.Fire, Tile.Dark, null, null, null],
+				[Tile.Electric, null, null, null, null],
+			],
+			floor: [Tile.Dark],
+		});
 
-		board[2][2] = partman;
-		board[3][3] = partman;
-		board[4][4] = partman;
-		board[3][2] = partbot;
-		board[4][3] = partbot;
+		const partgal = mockPlayer('partgal', 'PartGal', {
+			score: 13,
+			pattern: [
+				[null],
+				[Tile.Dark, Tile.Dark],
+				[null, null, null],
+				[Tile.Water, Tile.Water, null, null],
+				[null, null, null, null, null],
+			],
+			wall: [
+				[null, null, Tile.Fire, null, null],
+				[Tile.Grass, Tile.Water, Tile.Electric, Tile.Fire, null],
+				[Tile.Dark, null, null, null, null],
+				[null, null, null, null, Tile.Electric],
+				[null, null, null, null, null],
+			],
+			floor: [Tile.Grass, Tile.Grass],
+		});
 
-		const remaining = ALL_PIECE_IDS.slice(4);
-		const piece = PIECES['8'];
+		const partpal = mockPlayer('partpal', 'PartPal', {
+			score: 6,
+			pattern: [
+				[Tile.Dark],
+				[null, null],
+				[Tile.Grass, Tile.Grass, null],
+				[null, null, null, null],
+				[Tile.Electric, null, null, null, null],
+			],
+			wall: [
+				[Tile.Water, Tile.Electric, Tile.Fire, null, null],
+				[null, null, null, null, null],
+				[Tile.Dark, null, Tile.Water, null, null],
+				[Tile.Fire, null, null, null, null],
+				[null, null, null, null, Tile.Water],
+			],
+		});
 
 		const MOCK_RENDER_CTX: RenderCtx = {
 			id: '#TEMP',
-			$T: i18n(),
-			header: 'Your turn!',
-			board,
-			size,
-			turn: partman,
-			turns: [partman, partbot],
-			side: partman,
-			isActive: true,
-			playerIndex: { [partman]: 0, [partbot]: 3 },
-			pieces: {
-				[partman]: remaining,
-				[partbot]: ALL_PIECE_IDS.slice(5),
-			},
-			players: {
-				[partman]: { id: 'partman', name: 'PartMan' },
-				[partbot]: { id: 'partbot', name: 'PartBot' },
-			},
-			selectedPiece: '8',
-			selectedOrient: 1,
-			orientations: piece.orientations,
-			validAnchors: [
-				[2, 4],
-				[3, 4],
-				[4, 2],
-				[5, 3],
+			header: $T('GAME.AZUL.SELECT_ROW'),
+			$T,
+			freeGrid: false,
+			round: 3,
+			bag: [
+				...Array.from({ length: 4 }, () => Tile.Water),
+				...Array.from({ length: 6 }, () => Tile.Electric),
+				...Array.from({ length: 5 }, () => Tile.Fire),
+				...Array.from({ length: 7 }, () => Tile.Grass),
+				...Array.from({ length: 6 }, () => Tile.Dark),
 			],
-			colors: ['#1e88e5', '#fdd835', '#e53935', '#43a047'],
+			board: {
+				factories: [
+					[Tile.Water, Tile.Water, Tile.Fire, Tile.Electric],
+					[Tile.Dark, Tile.Grass, Tile.Dark, Tile.Water],
+					[Tile.Fire, Tile.Fire, Tile.Grass, Tile.Electric],
+					[Tile.Water, Tile.Electric, Tile.Grass, Tile.Dark],
+					[Tile.Grass, Tile.Grass, Tile.Fire, Tile.Dark],
+					[Tile.Electric, Tile.Electric, Tile.Water, Tile.Fire],
+					[Tile.Dark, Tile.Dark, Tile.Grass, Tile.Water],
+					[Tile.Fire, Tile.Grass, Tile.Electric, Tile.Dark],
+					[Tile.Water, Tile.Dark, Tile.Fire, Tile.Grass],
+				],
+				center: {
+					first: true,
+					[Tile.Water]: 3,
+					[Tile.Electric]: 2,
+					[Tile.Fire]: 2,
+					[Tile.Dark]: 2,
+					[Tile.Grass]: 1,
+				},
+			},
+			view: {
+				type: 'player',
+				active: true,
+				self: 'partman',
+				action: VIEW_ACTION_TYPE.PLACE,
+				source: 0,
+				color: Tile.Water,
+				count: 2,
+				tookFirst: false,
+			},
+			turns: ['partman', 'partbot', 'partgal', 'partpal'],
+			players: {
+				partman,
+				partbot,
+				partgal,
+				partpal,
+			},
 		};
 
 		return jsxToHTML(render.bind({ msg: 'test' })(MOCK_RENDER_CTX));
