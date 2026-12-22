@@ -35,15 +35,6 @@ function getArtUrl(
 	return tag === 'bg' ? `url(${baseURL})` : baseURL;
 }
 
-const TOKEN_COLOURS: Record<TOKEN_TYPE, string> = {
-	[TOKEN_TYPE.NORMAL]: '#dddddd',
-	[TOKEN_TYPE.DARK]: '#444444',
-	[TOKEN_TYPE.DRAGON]: '#eebe4e',
-	[TOKEN_TYPE.FIRE]: '#fe3e4e',
-	[TOKEN_TYPE.GRASS]: '#00a900',
-	[TOKEN_TYPE.WATER]: '#1996e2',
-};
-
 export function renderLog(logEntry: Log, game: Splendor): [ReactElement, { name: string }] {
 	const playerName = game.players[logEntry.turn]?.name;
 	const opts = { name: `${game.id}-chatlog` };
@@ -136,40 +127,24 @@ function getCardStyles(imageSrc: string | null): CSSProperties {
 	};
 }
 
-function TypeToken({ type, rectangle }: { type: TOKEN_TYPE; rectangle?: boolean | undefined }): ReactElement {
+function TypeToken({ type }: { type: TOKEN_TYPE }): ReactElement {
 	const data = metadata.types[type];
 
-	const imgUrl = rectangle && type === TOKEN_TYPE.DRAGON ? getArtUrl('other', 'question-mark.png') : getArtUrl('type', data.art);
-	const size = rectangle ? '94%' : '77%';
-
-	const dimensions = rectangle ? { height: 120, width: 96 } : { height: 108, width: 108 };
-
 	return (
-		<div
-			style={{
-				...dimensions,
-				margin: 8,
-				marginBottom: -12,
-				borderRadius: rectangle ? 12 : 99,
-				display: 'inline-block',
-				background: `no-repeat center/${size} ${imgUrl}, ${TOKEN_COLOURS[type]}`,
-			}}
+		<img
+			src={getArtUrl('type', data.art, 'img')}
+			style={{ margin: 8, marginBottom: -12, display: 'inline-block' }}
+			height={108}
+			width={108}
+			alt={data.name}
 		/>
 	);
 }
 
-function TypeTokenCount({
-	type,
-	count,
-	rectangle,
-}: {
-	type: TOKEN_TYPE;
-	count: number;
-	rectangle?: boolean | undefined;
-}): ReactElement {
+function TypeTokenCount({ type, count }: { type: TOKEN_TYPE; count: number }): ReactElement {
 	return (
 		<div style={{ display: 'inline-block', margin: '0 12px 0 0' }}>
-			<TypeToken type={type} rectangle={rectangle} />
+			<TypeToken type={type} />
 			<span style={{ position: 'relative', bottom: 18, color: count === 0 ? '#aaa' : undefined, fontSize: 72 }}>
 				×<b>{count}</b>
 			</span>
@@ -209,7 +184,7 @@ export function TrainerCard({ data }: { data: Trainer }): ReactElement {
 				>
 					{(Object.entries(data.types) as [TOKEN_TYPE, number][]).map(([tokenType, cost]) => (
 						<div>
-							<TypeTokenCount type={tokenType} count={cost} rectangle />
+							<TypeTokenCount type={tokenType} count={cost} />
 						</div>
 					))}
 				</div>
@@ -291,14 +266,11 @@ export function PokemonCard({
 				</strong>
 				<img
 					src={getArtUrl('type', metadata.types[data.type].art, 'img')}
-					height="48"
-					width="48"
+					height="52"
+					width="52"
 					style={{
 						float: 'right',
 						margin: 4,
-						borderRadius: 99,
-						outline: '0.5px solid #eeee',
-						outlineOffset: -2,
 					}}
 					alt={metadata.types[data.type].name}
 				/>
@@ -727,7 +699,7 @@ export function ActivePlayer({
 						<details open style={{ display: 'inline-block', verticalAlign: 'top' }}>
 							<summary style={{ ...RESOURCE_STYLES, cursor: 'pointer' }}>
 								{cards.map(([tokenType, { length: count }]) => (
-									<TypeTokenCount type={tokenType} count={count} rectangle />
+									<TypeTokenCount type={tokenType} count={count} />
 								))}
 							</summary>
 							<div style={{ zoom: '75%', display: 'inline' }}>
@@ -795,7 +767,7 @@ export function PlayerSummary({ data }: { data: PlayerData }): ReactElement {
 
 	const cardsEl = AllTokenTypes.filterMap(type => {
 		const count = cards[type]?.length;
-		if (count) return <TypeTokenCount type={type} count={count} rectangle />;
+		if (count) return <TypeTokenCount type={type} count={count} />;
 	});
 	const tokensEl = AllTokenTypes.filterMap(type => {
 		const count = data.tokens[type];
