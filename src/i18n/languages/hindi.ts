@@ -101,7 +101,6 @@ export default {
 		WAITING: 'Aapke khelne ka intezaar ho raha hai...',
 		NON_PLAYER_OR_SPEC: 'Upayogakarta khiladiyon/spectators mein nahi hai',
 		YOUR_TURN: 'Aapki baari!',
-		WAITING_FOR_OPPONENT: 'Opponent ka intezaar ho raha hai...',
 		WAITING_FOR_PLAYER: '{{player}} ka intezaar ho raha hai...',
 		GAME_ENDED: 'Game khatam ho gaya.',
 		UPLOAD_FAILED: 'Game {{id}} upload karne mein asafalta.',

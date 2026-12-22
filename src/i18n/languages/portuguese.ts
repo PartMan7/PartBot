@@ -109,7 +109,6 @@ export default {
 		WAITING: 'Esperando você jogar...',
 		NON_PLAYER_OR_SPEC: 'Usuário não está nos jogadores/espectadores',
 		YOUR_TURN: 'Sua vez!',
-		WAITING_FOR_OPPONENT: 'Esperando pelo adversário...',
 		WAITING_FOR_PLAYER: 'Esperando por {{player}}...',
 		GAME_ENDED: 'Jogo encerrado.',
 		UPLOAD_FAILED: 'Falha ao enviar o jogo {{id}}.',

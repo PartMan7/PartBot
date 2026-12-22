@@ -110,7 +110,6 @@ export default {
 		WAITING: 'En attente de votre tour...',
 		NON_PLAYER_OR_SPEC: 'Utilisateur non présent dans les joueurs/spectateurs',
 		YOUR_TURN: 'À votre tour !',
-		WAITING_FOR_OPPONENT: 'En attente de l’adversaire…',
 		WAITING_FOR_PLAYER: 'En attente de {{player}}…',
 		GAME_ENDED: 'Partie terminée.',
 		UPLOAD_FAILED: "Échec de l'envoi de la partie {{id}}.",
