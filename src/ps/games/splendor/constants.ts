@@ -4,11 +4,11 @@ export enum TOKEN_TYPE {
 	FIRE = 'fire',
 	GRASS = 'grass',
 	WATER = 'water',
-	DRAGON = 'dragon',
+	STELLAR = 'stellar',
 }
 
 export const TokenTypes = [TOKEN_TYPE.NORMAL, TOKEN_TYPE.DARK, TOKEN_TYPE.FIRE, TOKEN_TYPE.GRASS, TOKEN_TYPE.WATER];
-export const AllTokenTypes = [...TokenTypes, TOKEN_TYPE.DRAGON];
+export const AllTokenTypes = [...TokenTypes, TOKEN_TYPE.STELLAR];
 
 export enum ACTIONS {
 	BUY = 'buy',

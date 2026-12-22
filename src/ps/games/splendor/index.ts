@@ -321,15 +321,15 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 					reservedId = card.id;
 				}
 
-				const willReceiveDragon = this.state.board.tokens[TOKEN_TYPE.DRAGON] > 0;
-				if (willReceiveDragon) this.receiveTokens({ [TOKEN_TYPE.DRAGON]: 1 }, playerData);
-				else this.room.privateSend(player.id, this.$T('GAME.SPLENDOR.NO_DRAGON_RECEIVED'));
+				const willReceiveStellar = this.state.board.tokens[TOKEN_TYPE.STELLAR] > 0;
+				if (willReceiveStellar) this.receiveTokens({ [TOKEN_TYPE.STELLAR]: 1 }, playerData);
+				else this.room.privateSend(player.id, this.$T('GAME.SPLENDOR.NO_STELLAR_RECEIVED'));
 
 				logEntry = {
 					turn: player.turn,
 					time: new Date(),
 					action: ACTIONS.RESERVE,
-					ctx: { id: reservedId, deck: deckReserve, gotDragon: willReceiveDragon },
+					ctx: { id: reservedId, deck: deckReserve, gotStellar: willReceiveStellar },
 				};
 				break;
 			}
@@ -389,7 +389,7 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 		cost: Partial<TokenCount>,
 		funds: Partial<TokenCount>,
 		cards: Card[] | null,
-		allowDragons = true
+		allowStellars = true
 	): { recommendation: TokenCount } | false {
 		const cardCounts = cards?.groupBy(card => card.type) ?? {};
 
@@ -397,16 +397,16 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 			AllTokenTypes.map(type => [type, (funds[type] ?? 0) + (cardCounts[type]?.length ?? 0)])
 		) as TokenCount;
 
-		const availableDragons = spendingPower[TOKEN_TYPE.DRAGON] - (cost[TOKEN_TYPE.DRAGON] ?? 0);
-		if (availableDragons < 0) return false;
+		const availableStellars = spendingPower[TOKEN_TYPE.STELLAR] - (cost[TOKEN_TYPE.STELLAR] ?? 0);
+		if (availableStellars < 0) return false;
 
-		const neededDragons = TokenTypes.filterMap(type => {
+		const neededStellars = TokenTypes.filterMap(type => {
 			const needed = cost[type];
 			if (needed && needed > spendingPower[type]) return needed - spendingPower[type];
 		}).sum();
 
-		if (neededDragons > availableDragons) return false;
-		if (neededDragons > 0 && !allowDragons) return false;
+		if (neededStellars > availableStellars) return false;
+		if (neededStellars > 0 && !allowStellars) return false;
 		return {
 			recommendation: {
 				...Object.fromEntries(
@@ -415,7 +415,7 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 						Math.min(cost[type] ? Math.max(cost[type] - (cardCounts[type]?.length ?? 0), 0) : 0, funds[type] ?? 0),
 					])
 				),
-				[TOKEN_TYPE.DRAGON]: neededDragons,
+				[TOKEN_TYPE.STELLAR]: neededStellars,
 			} as TokenCount,
 		};
 	}
@@ -427,14 +427,14 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 	/**
 	 * @example this.parseTokens('normal 1'); // { normal: 1... }
 	 */
-	parseTokens(input: string, allowDragon?: boolean): TokenCount {
+	parseTokens(input: string, allowStellar?: boolean): TokenCount {
 		const tokens = Object.fromEntries(AllTokenTypes.map(type => [type, 0])) as TokenCount;
 		input.split(/ /i).forEach(entry => {
 			const type = entry.replace(/[^a-z]/gi, '').toLowerCase() as TOKEN_TYPE;
 			const amt = +(entry.match(/\d/) ?? '0');
 			if (!(amt >= 0 && amt < 10)) throw new ChatError(this.$T('GAME.SPLENDOR.INVALID_COUNT', { value: entry.substring(1) }));
 			if (!AllTokenTypes.includes(type)) throw new ChatError(this.$T('GAME.SPLENDOR.UNRECOGNIZED_TYPE', { type }));
-			if (type === TOKEN_TYPE.DRAGON && !allowDragon) throw new ChatError(this.$T('GAME.SPLENDOR.DRAGON_NOT_ALLOWED'));
+			if (type === TOKEN_TYPE.STELLAR && !allowStellar) throw new ChatError(this.$T('GAME.SPLENDOR.STELLAR_NOT_ALLOWED'));
 			tokens[type] += amt;
 		});
 		return tokens;
@@ -445,7 +445,7 @@ export class Splendor extends BaseGame<State, RenderCtx> {
 			if (count > 0) return { type, count, available: this.state.board.tokens[type], name: metadata.types[type].name };
 		});
 
-		if (tokens[TOKEN_TYPE.DRAGON]) return { success: false, error: this.$T('GAME.SPLENDOR.DRAGON_ONLY_BY_RESERVE') };
+		if (tokens[TOKEN_TYPE.STELLAR]) return { success: false, error: this.$T('GAME.SPLENDOR.STELLAR_ONLY_BY_RESERVE') };
 
 		const tooMany = input.filter(({ count, available }) => count > available);
 		if (tooMany.length > 0) {

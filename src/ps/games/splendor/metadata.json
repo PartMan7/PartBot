@@ -257,16 +257,16 @@
 			},
 			"art": "dewpider.png"
 		},
-		"dragonair": {
-			"id": "dragonair",
-			"name": "Dragonair",
+		"stellarair": {
+			"id": "stellarair",
+			"name": "stellarair",
 			"tier": 2,
 			"type": "water",
 			"points": 3,
 			"cost": {
 				"water": 6
 			},
-			"art": "dragonair.png"
+			"art": "stellarair.png"
 		},
 		"drampa": {
 			"id": "drampa",
@@ -1282,9 +1282,9 @@
 			"art": "water.png",
 			"startCount": [4, 5, 7]
 		},
-		"dragon": {
-			"id": "dragon",
-			"name": "Dragon",
+		"stellar": {
+			"id": "stellar",
+			"name": "Stellar",
 			"art": "stellar.png",
 			"startCount": [5, 5, 5]
 		}

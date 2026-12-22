@@ -19,7 +19,7 @@ export type Log = Satisfies<
 		  }
 		| {
 				action: ACTIONS.RESERVE;
-				ctx: { id: string; gotDragon?: boolean; deck: number | null };
+				ctx: { id: string; gotStellar?: boolean; deck: number | null };
 		  }
 		| {
 				action: ACTIONS.DRAW;

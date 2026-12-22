@@ -394,18 +394,18 @@ export function Stack({
 
 function TokenInput({
 	types: _types,
-	allowDragon,
+	allowStellar,
 	preset,
 	label,
 	onClick,
 }: {
 	types?: TOKEN_TYPE[];
-	allowDragon?: boolean;
+	allowStellar?: boolean;
 	preset: TokenCount | null;
 	label: TranslatedText | string;
 	onClick: string;
 }): ReactElement {
-	const types = _types ?? (allowDragon ? AllTokenTypes : TokenTypes);
+	const types = _types ?? (allowStellar ? AllTokenTypes : TokenTypes);
 	return (
 		<Form
 			value={`${onClick} ${types.map(type => `${type}{${type}}`).join(' ')}`}
@@ -430,7 +430,7 @@ function TokenInput({
 function WildCardInput({ action, onClick, $T }: { action: ViewType; onClick: string; $T: TranslationFn }): ReactElement {
 	if (!action.active || action.action !== VIEW_ACTION_TYPE.CLICK_WILD) return <></>;
 	const card = metadata.pokemon[action.id];
-	const typesToInclude = (Object.keys(card.cost) as TOKEN_TYPE[]).concat([TOKEN_TYPE.DRAGON]);
+	const typesToInclude = (Object.keys(card.cost) as TOKEN_TYPE[]).concat([TOKEN_TYPE.STELLAR]);
 	const typesToShow = AllTokenTypes.filter(type => typesToInclude.includes(type));
 	return (
 		<div style={{ borderRadius: 12, padding: 12, background: '#1119' }}>
@@ -507,7 +507,7 @@ function ReservedCardInput({
 	onClick: string;
 	$T: TranslationFn;
 }): ReactElement {
-	const typesToInclude = (Object.keys(card.cost) as TOKEN_TYPE[]).concat([TOKEN_TYPE.DRAGON]);
+	const typesToInclude = (Object.keys(card.cost) as TOKEN_TYPE[]).concat([TOKEN_TYPE.STELLAR]);
 	const typesToShow = AllTokenTypes.filter(type => typesToInclude.includes(type));
 	return (
 		<TokenInput
@@ -579,7 +579,7 @@ export function BaseBoard({
 									placeholder="0"
 									style={{ width: 36, zoom: '300%' }}
 									name={tokenType}
-									disabled={tokenType === TOKEN_TYPE.DRAGON || board.tokens[tokenType] === 0}
+									disabled={tokenType === TOKEN_TYPE.STELLAR || board.tokens[tokenType] === 0}
 								/>
 							</div>
 						))}
@@ -740,7 +740,7 @@ export function ActivePlayer({
 				<div style={{ color: 'white' }}>
 					<p>{$T('GAME.SPLENDOR.TOO_MANY_TOKENS_MESSAGE', { max: MAX_TOKEN_COUNT, discard: action.discard })}</p>
 					<TokenInput
-						allowDragon
+						allowStellar
 						preset={null}
 						label={$T('GAME.LABELS.DISCARD')}
 						onClick={`${onClick} ! ${POST_TURN_ACTIONS.TOO_MANY_TOKENS}`}
@@ -763,7 +763,7 @@ export function ActivePlayer({
 
 export function PlayerSummary({ data }: { data: PlayerData }): ReactElement {
 	const cards = data.cards.groupBy(card => card.type);
-	if (data.reserved.length > 0) cards[TOKEN_TYPE.DRAGON] = data.reserved;
+	if (data.reserved.length > 0) cards[TOKEN_TYPE.STELLAR] = data.reserved;
 
 	const cardsEl = AllTokenTypes.filterMap(type => {
 		const count = cards[type]?.length;

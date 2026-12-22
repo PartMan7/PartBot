@@ -177,7 +177,7 @@ export const command: PSCommand[] = [
 					id,
 					name: message.parent.status.username ?? '-',
 					points: 15,
-					types: { [TOKEN_TYPE.DRAGON]: 4 },
+					types: { [TOKEN_TYPE.STELLAR]: 4 },
 					art: 'https://play.pokemonshowdown.com/sprites/trainers/supernerd.png',
 				};
 				broadcastHTML(

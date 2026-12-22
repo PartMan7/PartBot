@@ -49,7 +49,7 @@ export const meta: Meta = {
 						title: 'Reserve a Card',
 						lines: [
 							'- Take a card so only you can buy it.',
-							'- Also gain a Dragon gem (if possible).',
+							'- Also gain a Stellar gem (if possible).',
 							'- Can reserve up to 3 cards only.',
 						],
 					},

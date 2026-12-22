@@ -91,7 +91,7 @@
 		"types": {
 			"type": "object",
 			"patternProperties": {
-				"^(normal|dark|fire|grass|water|dragon)$": {
+				"^(normal|dark|fire|grass|water|stellar)$": {
 					"type": "object",
 					"properties": {
 						"name": {
@@ -112,7 +112,7 @@
 					"required": ["name", "art", "startCount"]
 				}
 			},
-			"required": ["normal", "dark", "fire", "grass", "water", "dragon"]
+			"required": ["normal", "dark", "fire", "grass", "water", "stellar"]
 		},
 		"artists": {
 			"type": "object",
