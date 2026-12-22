@@ -1285,7 +1285,7 @@
 		"dragon": {
 			"id": "dragon",
 			"name": "Dragon",
-			"art": "dragon.png",
+			"art": "stellar.png",
 			"startCount": [5, 5, 5]
 		}
 	},
