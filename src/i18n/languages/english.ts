@@ -107,7 +107,6 @@ export default {
 		WAITING: 'Waiting for you to play...',
 		NON_PLAYER_OR_SPEC: 'User not in players/spectators',
 		YOUR_TURN: 'Your turn!',
-		WAITING_FOR_OPPONENT: 'Waiting for opponent...',
 		WAITING_FOR_PLAYER: 'Waiting for {{player}}...',
 		GAME_ENDED: 'Game ended.',
 		UPLOAD_FAILED: 'Failed to upload game {{id}}.',
