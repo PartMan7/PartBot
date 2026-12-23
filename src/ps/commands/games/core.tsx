@@ -232,7 +232,7 @@ export const command: PSCommand[] = Object.entries(Games).map(([_gameId, Game]):
 			return broadcastHTML(
 				<div className="infobox" style={{ padding: '0 16px 0' }}>
 					<p>
-						Hi, to make a game of {gameId}, you&nbsp;
+						Hi, to make a game of {Game.meta.name}, you&nbsp;
 						{Game.meta.players === 'single' || checkPermissions(Symbol.for('games.create'))
 							? `can use ${prefix}${gameId} create!`
 							: 'need to ask a staff member!'}

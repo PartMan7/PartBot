@@ -7,7 +7,7 @@ import type { ReactElement } from 'react';
 
 type This = { msg: string };
 
-const pieceStyles = { height: 24, width: 24, display: 'inline-block', borderRadius: 100, marginLeft: 3, marginTop: 3 };
+const pieceStyles = { height: 24, width: 24, display: 'inline-block', marginLeft: 3, marginTop: 3 };
 
 export function renderBoard(this: This, ctx: RenderCtx) {
 	const Cell: CellRenderer<Turn | null> = ({ cell, i, j }) => {
@@ -23,7 +23,10 @@ export function renderBoard(this: This, ctx: RenderCtx) {
 						value={`${this.msg} ! move ${move.from[0]}-${move.from[1]}-${move.to[0]}-${move.to[1]}`}
 						style={{
 							...pieceStyles,
-							border: '2px dashed #3366cc',
+							borderRadius: 100,
+							border: 'none',
+							outline: '2px dashed #3366cc',
+							outlineOffset: '2px',
 							background: cell
 								? `url(${process.env.WEB_URL}/static/types/${cell === 'W' ? 'normal' : 'dark'}.png) center/contain no-repeat`
 								: '#99c2ff',
@@ -36,7 +39,8 @@ export function renderBoard(this: This, ctx: RenderCtx) {
 						value={`${this.msg} ! select ${i}-${j}`}
 						style={{
 							...pieceStyles,
-							border: selected ? '2px solid #3366cc' : 'none',
+							...(selected ? { borderRadius: 100, outlineOffset: '2px', outline: '2px solid #3366cc' } : {}),
+							border: 'none',
 							background: `url(${process.env.WEB_URL}/static/types/${cell === 'W' ? 'normal' : 'dark'}.png) center/contain no-repeat`,
 						}}
 					>
@@ -47,7 +51,6 @@ export function renderBoard(this: This, ctx: RenderCtx) {
 						style={{
 							...pieceStyles,
 							background: `url(${process.env.WEB_URL}/static/types/${cell === 'W' ? 'normal' : 'dark'}.png) center/contain no-repeat`,
-							border: '1px solid black',
 						}}
 					/>
 				) : null}
