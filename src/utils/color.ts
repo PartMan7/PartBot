@@ -156,9 +156,9 @@ export function RgbToHsl({ R, G, B, a }: Rgb): Hsl {
 }
 
 export function HslToRgb(hsl: Hsl): Rgb {
-	const H = Math.round(hsl.H);
-	const S = Math.round(hsl.S) / 100;
-	const L = Math.round(hsl.L) / 100;
+	const H = hsl.H;
+	const S = hsl.S / 100;
+	const L = hsl.L / 100;
 	const k = (n: number): number => (n + H / 30) % 12;
 	const A = S * Math.min(L, 1 - L);
 	const f = (n: number): number => L - A * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
