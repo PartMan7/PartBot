@@ -130,7 +130,7 @@ export function HexToRgb(hex: Hex): Rgb {
 	const a = parseInt(hexVal.substring(7, 9), 16);
 	const rgba: Rgb = { colorspace: 'rgba', R, G, B };
 	const hexLength = hexVal.length - 1;
-	if (hexLength === 4 || hexLength === 8) rgba.a = a;
+	if (hexLength === 4 || hexLength === 8) rgba.a = a / 255;
 	return rgba;
 }
 
@@ -144,10 +144,10 @@ export function RgbToHsl({ R, G, B, a }: Rgb): Hsl {
 	const [r, g, b] = [R / 255, G / 255, B / 255];
 	const L = Math.max(r, g, b);
 	const S = L - Math.min(r, g, b);
-	const H = S ? (L === r ? (g - b) / S : L === G ? 2 + (b - r) / S : 4 + (r - g) / S) : 0;
+	const H = S ? (L === r ? (g - b) / S : L === g ? 2 + (b - r) / S : 4 + (r - g) / S) : 0;
 	const hsl: Hsl = {
 		H: Math.round(60 * H < 0 ? 60 * H + 360 : 60 * H),
-		S: Math.round(100 * (S ? (L <= 0.5 ? S / (2 * L - S) : S / (2 - (2 * L - S))) : 0)),
+		S: Math.round(100 * (S ? (2 * L - S <= 1 ? S / (2 * L - S) : S / (2 - (2 * L - S))) : 0)),
 		L: Math.round((100 * (2 * L - S)) / 2),
 		colorspace: 'hsla',
 	};
