@@ -304,7 +304,7 @@ export function RgbToString({ R, G, B, a }: Rgb): RgbString {
 }
 
 export function HslToString({ H, S, L, a }: Hsl): HslString {
-	const hslString = `${n(H)}, ${n(S)}%, ${n(L)}%`;
+	const hslString = `${n(H)}, ${n(S)}%, ${L}%`;
 	return (typeof a === 'number' ? `hsla(${hslString}, ${n(a * 100)}%)` : `hsl(${hslString})`) as HslString;
 }
 
