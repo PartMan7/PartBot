@@ -6,7 +6,7 @@ import type { Meta } from '@/ps/games/types';
 export const meta: Meta = {
 	name: 'Othello',
 	id: GamesList.Othello,
-	aliases: ['otgoodbye'],
+	aliases: ['reversi', 'otgoodbye'],
 	players: 'many',
 
 	turns: {
