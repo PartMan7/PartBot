@@ -195,7 +195,7 @@ export const command: PSCommand = {
 		let parsed: ReturnType<typeof parse>;
 		try {
 			parsed = LivePSStuff.commands.parse(args, [], $T);
-			if (parsed.command.flags?.noDisplay) throw new Error(); // Don't show this here!
+			if (parsed.command.flags?.conceal) throw new Error(); // Don't show this here!
 		} catch (e) {
 			throw new ChatError($T('COMMANDS.HELP.COULD_NOT_FIND_COMMAND'));
 		}
