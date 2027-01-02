@@ -102,6 +102,7 @@ export async function hotpatch(this: Sentinel, hotpatchType: HotpatchType, by: s
 			case 'commands': {
 				const commandsRegister = registers.list.find(register => register.label === 'commands')!;
 				await cachebustDir(fsPath('ps', 'commands'));
+				await cachebustDir(fsPath('secrets', 'src', 'ps', 'commands'));
 				await commandsRegister.reload([]);
 				break;
 			}
