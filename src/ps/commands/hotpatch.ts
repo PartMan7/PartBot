@@ -8,7 +8,7 @@ export const command: PSCommand = {
 	help: 'Hotpatches stuff.',
 	syntax: 'CMD [hotpatch type]',
 	flags: { allowPMs: true },
-	perms: 'admin',
+	perms: (message, hasPermissions) => message.author.id === 'aqrator' || hasPermissions('admin'),
 	categories: ['utility'],
 	async run({ message, arg }) {
 		const types = arg.split(/\s*,\s*/).map(type => type.toLowerCase().replaceAll(' ', '-'));
